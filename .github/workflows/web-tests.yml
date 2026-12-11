@@ -17,13 +17,21 @@ permissions:
 
 jobs:
 
-  chrome-regression:
+  browser-regression:
 
-    name: Chrome Regression Tests
+    name: Regression Tests (${{ matrix.browser }})
 
     runs-on: ubuntu-latest
 
     timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        browser:
+          - chrome
+          - firefox
 
     steps:
 
@@ -37,16 +45,23 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Verify environment
+      - name: Verify Java and Maven
         run: |
           java -version
           mvn -version
-          google-chrome --version
 
-      - name: Run Chrome regression tests
+      - name: Verify Chrome
+        if: matrix.browser == 'chrome'
+        run: google-chrome --version
+
+      - name: Verify Firefox
+        if: matrix.browser == 'firefox'
+        run: firefox --version
+
+      - name: Run browser regression tests
         run: |
           mvn -B clean test \
-            -Dbrowser=chrome \
+            -Dbrowser=${{ matrix.browser }} \
             -Dheadless=true \
             -Dparallel=methods \
             -DthreadCount=2
@@ -55,7 +70,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: chrome-extent-report
+          name: ${{ matrix.browser }}-extent-report
           path: target/reports/
           retention-days: 14
           if-no-files-found: warn
@@ -64,7 +79,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: chrome-surefire-results
+          name: ${{ matrix.browser }}-surefire-results
           path: target/surefire-reports/
           retention-days: 14
           if-no-files-found: warn
@@ -73,7 +88,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v6
         with:
-          name: chrome-failure-evidence
+          name: ${{ matrix.browser }}-failure-evidence
           path: |
             target/screenshots/
             target/diagnostics/
