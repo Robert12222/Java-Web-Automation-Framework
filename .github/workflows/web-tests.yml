@@ -32,6 +32,7 @@ jobs:
           - chrome
           - firefox
           - edge
+          - brave
 
     steps:
 
@@ -71,6 +72,25 @@ jobs:
           sudo chown root:root /opt/microsoft/msedge/msedge-sandbox
           sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
           ls -l /opt/microsoft/msedge/msedge-sandbox
+
+      - name: Install Brave browser
+        if: matrix.browser == 'brave'
+        run: |
+          sudo curl -fsSLo \
+            /usr/share/keyrings/brave-browser-archive-keyring.gpg \
+            https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+
+          echo "deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg] https://brave-browser-apt-release.s3.brave.com/ stable main" | \
+            sudo tee /etc/apt/sources.list.d/brave-browser-release.list
+
+          sudo apt-get update
+          sudo apt-get install -y brave-browser
+
+      - name: Verify Brave
+        if: matrix.browser == 'brave'
+        run: |
+          brave-browser --version
+          which brave-browser
 
       - name: Run browser regression tests
         run: |
