@@ -61,7 +61,20 @@ jobs:
 
       - name: Verify Microsoft Edge
         if: matrix.browser == 'edge'
-        run: microsoft-edge --version
+        run: |
+          microsoft-edge --version
+          which microsoft-edge
+          id
+
+      - name: Diagnose Microsoft Edge startup
+        if: matrix.browser == 'edge'
+        run: |
+          timeout 30s microsoft-edge \
+            --headless=new \
+            --disable-dev-shm-usage \
+            --no-first-run \
+            --user-data-dir="$(mktemp -d)" \
+            --dump-dom about:blank
 
       - name: Run browser regression tests
         run: |
