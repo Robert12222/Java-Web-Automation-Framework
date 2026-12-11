@@ -1,4 +1,3 @@
-
 name: Web Automation Tests
 
 on:
@@ -65,6 +64,13 @@ jobs:
           microsoft-edge --version
           which microsoft-edge
           id
+
+      - name: Fix Microsoft Edge sandbox permissions
+        if: matrix.browser == 'edge'
+        run: |
+          sudo chown root:root /opt/microsoft/msedge/msedge-sandbox
+          sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
+          ls -l /opt/microsoft/msedge/msedge-sandbox
 
       - name: Diagnose Microsoft Edge startup
         if: matrix.browser == 'edge'
