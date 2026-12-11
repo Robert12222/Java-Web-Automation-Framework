@@ -53,7 +53,7 @@ jobs:
 
       - name: Upload ExtentReports
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: chrome-extent-report
           path: target/reports/
@@ -62,7 +62,7 @@ jobs:
 
       - name: Upload Surefire test results
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: chrome-surefire-results
           path: target/surefire-reports/
@@ -71,7 +71,7 @@ jobs:
 
       - name: Upload failure evidence
         if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: chrome-failure-evidence
           path: |
