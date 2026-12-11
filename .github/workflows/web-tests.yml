@@ -1,0 +1,81 @@
+
+name: Web Automation Tests
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  chrome-regression:
+
+    name: Chrome Regression Tests
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Verify environment
+        run: |
+          java -version
+          mvn -version
+          google-chrome --version
+
+      - name: Run Chrome regression tests
+        run: |
+          mvn -B clean test \
+            -Dbrowser=chrome \
+            -Dheadless=true \
+            -Dparallel=methods \
+            -DthreadCount=2
+
+      - name: Upload ExtentReports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-extent-report
+          path: target/reports/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload Surefire test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-surefire-results
+          path: target/surefire-reports/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-failure-evidence
+          path: |
+            target/screenshots/
+            target/diagnostics/
+          retention-days: 14
+          if-no-files-found: warn
