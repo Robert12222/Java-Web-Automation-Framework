@@ -32,6 +32,7 @@ jobs:
         browser:
           - chrome
           - firefox
+          - edge
 
     steps:
 
@@ -57,6 +58,10 @@ jobs:
       - name: Verify Firefox
         if: matrix.browser == 'firefox'
         run: firefox --version
+
+      - name: Verify Microsoft Edge
+        if: matrix.browser == 'edge'
+        run: microsoft-edge --version
 
       - name: Run browser regression tests
         run: |
