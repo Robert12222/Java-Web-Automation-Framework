@@ -6,6 +6,8 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -32,6 +34,123 @@ public class DriverFactory {
         preferences.put("profile.password_manager_leak_detection", false);
 
         return preferences;
+    }
+
+    private static boolean isLinux() {
+
+        return System.getProperty("os.name")
+                .toLowerCase(Locale.ROOT)
+                .contains("linux");
+    }
+
+    private static String resolveBravePath() {
+
+        // Priority 1: Maven system property
+        String configuredPath = System.getProperty("brave.path");
+
+        // Priority 2: Environment variable
+        if (configuredPath == null || configuredPath.isBlank()) {
+            configuredPath = System.getenv("BRAVE_PATH");
+        }
+
+        if (configuredPath != null && !configuredPath.isBlank()) {
+
+            Path path = Path.of(configuredPath);
+
+            if (!Files.isRegularFile(path)) {
+
+                throw new IllegalStateException(
+                        "Configured Brave executable not found: "
+                                + configuredPath
+                );
+            }
+
+            logger.info("Using configured Brave executable: {}", path);
+
+            return path.toAbsolutePath().toString();
+        }
+
+        // Priority 3: Operating system discovery
+        String os = System.getProperty("os.name")
+                .toLowerCase(Locale.ROOT);
+
+        List<Path> candidates = new ArrayList<>();
+
+        if (os.contains("win")) {
+
+            addWindowsBravePath(
+                    candidates,
+                    System.getenv("ProgramFiles")
+            );
+
+            addWindowsBravePath(
+                    candidates,
+                    System.getenv("ProgramFiles(x86)")
+            );
+
+            addWindowsBravePath(
+                    candidates,
+                    System.getenv("LOCALAPPDATA")
+            );
+
+        } else if (os.contains("linux")) {
+
+            candidates.add(Path.of("/usr/bin/brave-browser"));
+            candidates.add(Path.of("/usr/bin/brave-browser-stable"));
+            candidates.add(Path.of("/usr/bin/brave"));
+            candidates.add(Path.of("/opt/brave.com/brave/brave"));
+
+        } else if (os.contains("mac")) {
+
+            candidates.add(Path.of(
+                    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
+            ));
+
+            candidates.add(Path.of(
+                    System.getProperty("user.home"),
+                    "Applications",
+                    "Brave Browser.app",
+                    "Contents",
+                    "MacOS",
+                    "Brave Browser"
+            ));
+        }
+
+        for (Path candidate : candidates) {
+
+            if (Files.isRegularFile(candidate)) {
+
+                logger.info(
+                        "Automatically discovered Brave executable: {}",
+                        candidate
+                );
+
+                return candidate.toAbsolutePath().toString();
+            }
+        }
+
+        throw new IllegalStateException(
+                "Brave executable not found on " + os
+                        + ". Install Brave or configure "
+                        + "-Dbrave.path or BRAVE_PATH."
+        );
+    }
+
+    private static void addWindowsBravePath(
+            List<Path> candidates,
+            String baseDirectory
+    ) {
+
+        if (baseDirectory != null && !baseDirectory.isBlank()) {
+
+            candidates.add(Path.of(
+                    baseDirectory,
+                    "BraveSoftware",
+                    "Brave-Browser",
+                    "Application",
+                    "brave.exe"
+            ));
+        }
     }
 
     public static WebDriver createDriver() {
@@ -66,6 +185,7 @@ public class DriverFactory {
         );
 
         logger.info("Headless mode: {}", headless);
+        logger.info("Operating system: {}", System.getProperty("os.name"));
 
         WebDriver driver;
 
@@ -81,8 +201,13 @@ public class DriverFactory {
                 );
 
                 if (headless) {
+
                     chromeOptions.addArguments("--headless=new");
                     chromeOptions.addArguments("--window-size=1920,1080");
+
+                    if (isLinux()) {
+                        chromeOptions.addArguments("--disable-dev-shm-usage");
+                    }
                 }
 
                 driver = new ChromeDriver(chromeOptions);
@@ -101,6 +226,7 @@ public class DriverFactory {
                 );
 
                 if (headless) {
+
                     firefoxOptions.addArguments("-headless");
                     firefoxOptions.addArguments("--width=1920");
                     firefoxOptions.addArguments("--height=1080");
@@ -119,8 +245,13 @@ public class DriverFactory {
                 );
 
                 if (headless) {
+
                     edgeOptions.addArguments("--headless=new");
                     edgeOptions.addArguments("--window-size=1920,1080");
+
+                    if (isLinux()) {
+                        edgeOptions.addArguments("--disable-dev-shm-usage");
+                    }
                 }
 
                 driver = new EdgeDriver(edgeOptions);
@@ -128,21 +259,7 @@ public class DriverFactory {
 
             case "brave":
 
-                String bravePath = System.getProperty(
-                        "brave.path",
-                        "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe"
-                );
-
-                if (!Files.isRegularFile(Path.of(bravePath))) {
-
-                    logger.error(
-                            "Brave executable not found: {}", bravePath
-                    );
-
-                    throw new IllegalStateException(
-                            "Brave executable not found: " + bravePath
-                    );
-                }
+                String bravePath = resolveBravePath();
 
                 ChromeOptions braveOptions = new ChromeOptions();
 
@@ -154,8 +271,13 @@ public class DriverFactory {
                 );
 
                 if (headless) {
+
                     braveOptions.addArguments("--headless=new");
                     braveOptions.addArguments("--window-size=1920,1080");
+
+                    if (isLinux()) {
+                        braveOptions.addArguments("--disable-dev-shm-usage");
+                    }
                 }
 
                 driver = new ChromeDriver(braveOptions);
