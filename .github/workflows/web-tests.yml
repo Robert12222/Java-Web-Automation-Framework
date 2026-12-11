@@ -72,16 +72,6 @@ jobs:
           sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
           ls -l /opt/microsoft/msedge/msedge-sandbox
 
-      - name: Diagnose Microsoft Edge startup
-        if: matrix.browser == 'edge'
-        run: |
-          timeout 30s microsoft-edge \
-            --headless=new \
-            --disable-dev-shm-usage \
-            --no-first-run \
-            --user-data-dir="$(mktemp -d)" \
-            --dump-dom about:blank
-
       - name: Run browser regression tests
         run: |
           mvn -B clean test \
