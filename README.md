@@ -18,7 +18,7 @@ The framework automates functional, regression, smoke and end-to-end testing of 
 
 It demonstrates scalable automation architecture, object-oriented programming, thread-safe parallel execution, cross-browser compatibility, automated failure diagnostics, performance optimisation and continuous integration using GitHub Actions.
 
-**Application under test:** https://www.saucedemo.com/
+**Application under test:** <https://www.saucedemo.com/>
 
 ## Key Features
 
@@ -51,7 +51,7 @@ It demonstrates scalable automation architecture, object-oriented programming, t
 ## Technology Stack
 
 | Technology | Version / Purpose |
-|---|---|
+| --- | --- |
 | Java | Java 25 runtime, Java 17 compilation target |
 | Selenium WebDriver | 4.54.0 |
 | TestNG | 7.10.2 |
@@ -153,7 +153,7 @@ Java-Web-Automation-Framework/
 The framework contains 46 regression test cases, including data-driven test invocations.
 
 | Functional Area | Coverage |
-|---|---|
+| --- | --- |
 | Authentication | Successful login, invalid credentials, empty fields and locked-out users |
 | Product inventory | Product visibility, product count, names, prices and product details |
 | Product sorting | Alphabetical and price-based sorting |
@@ -165,7 +165,7 @@ The framework contains 46 regression test cases, including data-driven test invo
 ### Test Groups
 
 | Group | Per Browser | Across Four Browsers |
-|---|---:|---:|
+| --- | ---: | ---: |
 | Smoke | 9 | 36 |
 | Regression | 46 | 184 |
 | End-to-end | 1 | 4 |
@@ -175,7 +175,7 @@ Test groups overlap. Smoke and end-to-end tests are included within the regressi
 ## Browser Compatibility
 
 | Browser | Local Execution | Headless Execution | GitHub Actions |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Google Chrome | Supported | Supported | Verified |
 | Mozilla Firefox | Supported | Supported | Verified |
 | Microsoft Edge | Supported | Supported | Verified |
@@ -330,7 +330,7 @@ The XML suite uses test-level parallelism with four configured threads, while st
 ### Verified Local Cross-Browser Results
 
 | Browser | Passed | Failed |
-|---|---:|---:|
+| --- | ---: | ---: |
 | Chrome | 46 | 0 |
 | Firefox | 46 | 0 |
 | Microsoft Edge | 46 | 0 |
@@ -366,7 +366,7 @@ Performance benchmarks were conducted using headless Chrome on Windows 11.
 Each configuration executed the same 46-test regression suite.
 
 | Threads | Suite Duration | Time Reduction | Speedup | Result |
-|---:|---:|---:|---:|---|
+| ---: | ---: | ---: | ---: | --- |
 | 1 | 66.68s | Baseline | 1.00x | 46/46 passed |
 | 2 | 45.02s | 32.48% | 1.48x | 46/46 passed |
 | 4 | 37.00s | 44.51% | 1.80x | 46/46 passed |
@@ -440,7 +440,7 @@ Matrix fail-fast is disabled so that a failure in one browser does not prevent t
 Successful four-browser workflow run #9:
 
 | Browser | Job Duration | Result |
-|---|---:|---|
+| --- | ---: | --- |
 | Chrome | 1m 03s | Passed |
 | Firefox | 2m 33s | Passed |
 | Microsoft Edge | 1m 46s | Passed |
@@ -487,7 +487,7 @@ Start-Process target/reports/ExtentReport.html
 When a test fails, the framework captures diagnostic evidence before the browser session is closed.
 
 | Evidence | Purpose |
-|---|---|
+| --- | --- |
 | Screenshot | Visual application state at failure |
 | HTML page source | DOM and element investigation |
 | Diagnostics file | Browser, environment and session information |
@@ -641,10 +641,10 @@ Robert James
 
 Software QA Engineer | Test Automation Engineer
 
-GitHub: https://github.com/Robert12222
+GitHub: <https://github.com/Robert12222>
 
 ## Related Project
 
 Python Appium Mobile Automation Framework:
 
-https://github.com/Robert12222/mobile-automation-framework
+<https://github.com/Robert12222/mobile-automation-framework>
