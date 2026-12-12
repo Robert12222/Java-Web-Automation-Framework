@@ -171,7 +171,7 @@ Java-Web-Automation-Framework/
 
 ## Test Coverage
 
-The framework contains 46 regression test cases, including data-driven test invocations.
+The framework contains 46 conventional TestNG regression test executions, including data-driven invocations, and 20 Cucumber scenario executions. The suites overlap in functional coverage.
 
 | Functional Area | Coverage |
 | --- | --- |
@@ -419,7 +419,7 @@ These results represent individual benchmark runs on a specific environment and 
 
 GitHub Actions automatically executes the framework on Ubuntu Linux.
 
-The workflow supports:
+The conventional TestNG workflow supports:
 
 - Push events targeting main
 - Pull requests targeting main
@@ -471,7 +471,7 @@ Successful four-browser workflow run #9:
 - Successful jobs: 4/4
 - Generated artifacts: 8
 
-The four-browser workflow was successfully executed again in run #10.
+The four-browser workflow was successfully executed again in run #10 and after BDD integration in runs #14 (pull request) and #15 (main). See Cucumber Cross-Browser CI for the combined results.
 
 CI job durations include environment setup, dependency handling, browser preparation, test execution and artifact uploads.
 
@@ -479,7 +479,7 @@ They should not be directly compared with local TestNG suite durations.
 
 ## Reporting
 
-The framework uses ExtentReports to generate an interactive HTML report containing:
+The conventional TestNG suite uses ExtentReports to generate an interactive HTML report containing:
 
 - Test execution status
 - Pass, fail and skip statistics
@@ -636,6 +636,12 @@ The complete four-browser matrix subsequently passed.
 
 **Solution:** Benchmarked five concurrency configurations and retained four threads as the default local configuration based on observed performance.
 
+### 8. Maven Central Rate Limiting
+
+**Challenge:** Brave in pull request regression run #14 and Chrome in main regression run #15 encountered HTTP 429 (Too Many Requests) while resolving `maven-clean-plugin:3.2.0`. Both builds stopped before test execution.
+
+**Resolution:** Re-ran only the failed jobs. Both retries succeeded without changes to Java code, dependencies or workflow configuration. This distinguishes external dependency resolution failures from application or automation defects. Recurrence remains possible; no permanent retry mechanism was added.
+
 ## Version Control
 
 The repository excludes generated build output, local benchmark logs and diagnostic evidence from version control.
@@ -782,7 +788,24 @@ The separate `cucumber-tests.yml` workflow is configured for Chrome, Firefox, Ed
 | Cucumber BDD | 20 | 80 |
 | Combined | 66 | 264 |
 
-The original TestNG four-browser matrix was verified before BDD integration. The new Cucumber CI matrix is configured but its results are pending verification. Local Chrome BDD execution is verified; other BDD browser results are not yet documented.
+Both four-browser workflows passed on pull request #1 and on the merged main branch (commit `705a173`).
+
+| Browser | TestNG regression | Cucumber BDD |
+| --- | --- | --- |
+| Chrome | Passed | Passed |
+| Firefox | Passed | Passed |
+| Microsoft Edge | Passed | Passed |
+| Brave | Passed | Passed |
+
+| Main branch workflow | Run | Successful jobs | Artifacts | Duration |
+| --- | --- | ---: | ---: | --- |
+| Web Automation Tests | #15 (attempt 2) | 4/4 | 8 | 1m 1s (retry attempt) |
+| Cucumber BDD Tests | #2 | 4/4 | 8 | 2m 6s |
+| Combined | | 8/8 | 16 | |
+
+The pull request Cucumber workflow (#1) completed in 1m 45s with four successful jobs and eight artifacts. All eight pull request checks passed after retrying the transient Maven dependency failure.
+
+The expected combined CI coverage is 264 executions across four browsers. Workflow success is verified; individual CI test counts have not been independently audited. The local conventional cross-browser run separately verified 184 passing executions.
 
 Cucumber artifacts are named `<browser>-cucumber-reports` and `<browser>-cucumber-surefire-results`, with 14-day retention. Local `mvn clean` replaces previous generated reports.
 
@@ -808,8 +831,12 @@ Software QA Engineer | Test Automation Engineer
 
 GitHub: <https://github.com/Robert12222>
 
-## Related Project
+## Related Projects
 
 Python Appium Mobile Automation Framework:
 
 <https://github.com/Robert12222/mobile-automation-framework>
+
+Java REST Assured API Automation Framework:
+
+<https://github.com/Robert12222/Java-API-Automation-Framework>
