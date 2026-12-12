@@ -1,0 +1,125 @@
+name: Cucumber BDD Tests
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  cucumber-regression:
+
+    name: BDD Tests (${{ matrix.browser }})
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        browser:
+          - chrome
+          - firefox
+          - edge
+          - brave
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Verify Java and Maven
+        run: |
+          java -version
+          mvn -version
+
+      - name: Verify Chrome
+        if: matrix.browser == 'chrome'
+        run: google-chrome --version
+
+      - name: Verify Firefox
+        if: matrix.browser == 'firefox'
+        run: firefox --version
+
+      - name: Verify Microsoft Edge
+        if: matrix.browser == 'edge'
+        run: |
+          microsoft-edge --version
+          which microsoft-edge
+          id
+
+      - name: Fix Microsoft Edge sandbox permissions
+        if: matrix.browser == 'edge'
+        run: |
+          sudo chown root:root /opt/microsoft/msedge/msedge-sandbox
+          sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
+          ls -l /opt/microsoft/msedge/msedge-sandbox
+
+      - name: Install Brave browser
+        if: matrix.browser == 'brave'
+        run: |
+          sudo curl -fsSLo \
+            /usr/share/keyrings/brave-browser-archive-keyring.gpg \
+            https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+
+          echo "deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg] https://brave-browser-apt-release.s3.brave.com/ stable main" | \
+            sudo tee /etc/apt/sources.list.d/brave-browser-release.list
+
+          sudo apt-get update
+          sudo apt-get install -y brave-browser
+
+      - name: Verify Brave
+        if: matrix.browser == 'brave'
+        run: |
+          brave-browser --version
+          which brave-browser
+
+      - name: Validate Cucumber step definitions
+        run: |
+          mvn -B test \
+            -Pcucumber \
+            -Dcucumber.execution.dry-run=true
+
+      - name: Run Cucumber BDD scenarios
+        run: |
+          mvn -B clean test \
+            -Pcucumber \
+            -Dbrowser=${{ matrix.browser }} \
+            -Dheadless=true \
+            -DthreadCount=2
+
+      - name: Upload Cucumber reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.browser }}-cucumber-reports
+          path: target/cucumber-reports/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload Cucumber Surefire results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.browser }}-cucumber-surefire-results
+          path: target/surefire-reports/
+          retention-days: 14
+          if-no-files-found: warn

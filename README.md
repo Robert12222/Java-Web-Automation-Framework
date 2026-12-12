@@ -1,7 +1,9 @@
-
 # Java Web Automation Framework
 
 [![Web Automation Tests](https://github.com/Robert12222/Java-Web-Automation-Framework/actions/workflows/web-tests.yml/badge.svg?branch=main)](https://github.com/Robert12222/Java-Web-Automation-Framework/actions/workflows/web-tests.yml)
+[![Cucumber BDD Tests](https://github.com/Robert12222/Java-Web-Automation-Framework/actions/workflows/cucumber-tests.yml/badge.svg?branch=main)](https://github.com/Robert12222/Java-Web-Automation-Framework/actions/workflows/cucumber-tests.yml)
+![Cucumber](https://img.shields.io/badge/Cucumber-7.20.1-green)
+![BDD](https://img.shields.io/badge/BDD_Scenarios-20-brightgreen)
 ![Java](https://img.shields.io/badge/Java-25-orange)
 ![Selenium](https://img.shields.io/badge/Selenium-4.54.0-green)
 ![TestNG](https://img.shields.io/badge/TestNG-7.10.2-red)
@@ -12,7 +14,7 @@
 
 ## Overview
 
-A Java-based web automation testing framework developed from scratch using Selenium WebDriver, TestNG and Maven.
+A Java-based web automation testing framework developed from scratch using Selenium WebDriver, TestNG, Cucumber and Maven.
 
 The framework automates functional, regression, smoke and end-to-end testing of the SauceDemo e-commerce application.
 
@@ -55,6 +57,7 @@ It demonstrates scalable automation architecture, object-oriented programming, t
 | Java | Java 25 runtime, Java 17 compilation target |
 | Selenium WebDriver | 4.54.0 |
 | TestNG | 7.10.2 |
+| Cucumber JVM | 7.20.1 |
 | Maven | Dependency management and execution |
 | Maven Compiler Plugin | 3.14.1 |
 | Maven Surefire Plugin | 3.5.4 |
@@ -108,7 +111,8 @@ Java-Web-Automation-Framework/
 |
 |-- .github/
 |   `-- workflows/
-|       `-- web-tests.yml
+|       |-- web-tests.yml
+|       `-- cucumber-tests.yml
 |
 |-- src/
 |   |-- main/
@@ -125,6 +129,16 @@ Java-Web-Automation-Framework/
 |   |
 |   `-- test/
 |       |-- java/
+|       |   |-- hooks/
+|       |   |   `-- CucumberHooks.java
+|       |   |-- runners/
+|       |   |   `-- CucumberTestRunner.java
+|       |   |-- stepdefinitions/
+|       |   |   |-- LoginSteps.java
+|       |   |   |-- InventorySteps.java
+|       |   |   |-- CartSteps.java
+|       |   |   |-- CheckoutSteps.java
+|       |   |   `-- SessionSteps.java
 |       |   |-- listeners/
 |       |   |   `-- TestListener.java
 |       |   |-- tests/
@@ -140,6 +154,13 @@ Java-Web-Automation-Framework/
 |       |       |-- ExtentReportManager.java
 |       |       `-- ScreenshotUtils.java
 |       `-- resources/
+|           |-- features/
+|           |   |-- login.feature
+|           |   |-- inventory.feature
+|           |   |-- cart.feature
+|           |   |-- checkout.feature
+|           |   |-- session.feature
+|           |   `-- purchase.feature
 |           `-- simplelogger.properties
 |
 |-- pom.xml
@@ -620,6 +641,150 @@ The complete four-browser matrix subsequently passed.
 The repository excludes generated build output, local benchmark logs and diagnostic evidence from version control.
 
 GitHub Actions provides downloadable execution artifacts without requiring generated reports to be committed to the repository.
+
+## Behaviour-Driven Development (BDD)
+
+The Cucumber suite complements the conventional TestNG suite by expressing business behaviours in Gherkin. Both suites reuse the existing Selenium page objects and browser factory. BDD encourages collaboration around concrete examples of expected behaviour.
+
+### BDD Architecture
+
+```mermaid
+flowchart TD
+    A[Gherkin feature files] --> B[Cucumber TestNG runner]
+    B --> C[Step definitions]
+    B --> D[Cucumber hooks]
+    C --> E[Existing page objects]
+    D --> F[ThreadLocal WebDriver]
+    F --> G[DriverFactory]
+    E --> F
+    B --> H[HTML and JSON reports]
+    D --> H
+```
+
+Feature files describe behaviour; step definitions translate steps into Java calls. Page objects encapsulate Selenium interactions. Hooks manage scenario setup, failure evidence and teardown. Glue identifies the packages containing hooks and step definitions.
+
+### BDD Coverage
+
+| Feature | Scenario executions |
+| --- | ---: |
+| Authentication | 5 |
+| Inventory | 3 |
+| Shopping cart | 4 |
+| Checkout | 4 |
+| Session management | 2 |
+| End-to-end purchase | 2 |
+| Total | 20 |
+
+The latest local Chrome run passed all 20 scenarios with zero failures, errors or skips. The original 46-test TestNG suite also passed after Cucumber integration. The combined 66 executions include overlapping business behaviours, rather than 66 distinct requirements.
+
+### Gherkin and Reusable Steps
+
+```gherkin
+@smoke
+Scenario: View available products
+  Given the user is on the login page
+  When the user logs in with username "standard_user" and password "secret_sauce"
+  Then the products page should be displayed
+  And 6 products should be displayed
+```
+
+The example uses public SauceDemo demonstration credentials, not production secrets. The actual inventory feature shares its login steps through a Background.
+
+- Given establishes preconditions; When describes an action; Then verifies an outcome.
+- Background runs common steps before each scenario in a feature.
+- Scenario Outline and Examples repeat a scenario for each example row.
+- Data Tables pass structured values into a single step, such as a list of products to add to the cart.
+- Cucumber expressions such as `{string}` and `{int}` allow reusable parameterised steps.
+- Tags select scenarios without changing Java code.
+
+### Running Cucumber
+
+The `cucumber` Maven profile selects the Cucumber runner independently of the standard TestNG suite. Do not combine it with the conventional `cross-browser` profile.
+
+```powershell
+mvn clean test -Pcucumber "-Dbrowser=chrome" "-Dheadless=true"
+```
+
+Validate step bindings without executing browser steps:
+
+```powershell
+mvn test -Pcucumber "-Dcucumber.execution.dry-run=true"
+```
+
+Run selected scenarios:
+
+```powershell
+mvn clean test -Pcucumber "-Dheadless=true" "-Dcucumber.filter.tags=@smoke"
+mvn clean test -Pcucumber "-Dheadless=true" "-Dcucumber.filter.tags=@e2e"
+mvn clean test -Pcucumber "-Dheadless=true" "-Dcucumber.filter.tags=@login or @cart"
+mvn clean test -Pcucumber "-Dheadless=true" "-Dcucumber.filter.tags=@regression and not @smoke"
+```
+
+The combined login/cart selection returned nine passing scenarios, assuming the recorded command order. The inventory/smoke intersection was verified by the controlled failure test.
+
+### Parallel Scenario Execution
+
+The runner extends `AbstractTestNGCucumberTests` and overrides its scenario DataProvider:
+
+```java
+@Override
+@DataProvider(parallel = true)
+public Object[][] scenarios() {
+    return super.scenarios();
+}
+```
+
+Surefire passes the Maven `threadCount` property to TestNG's `dataproviderthreadcount` setting. Each scenario uses an isolated browser session managed through hooks and ThreadLocal storage.
+
+```powershell
+mvn clean test -Pcucumber "-Dbrowser=chrome" "-Dheadless=true" "-DthreadCount=4"
+```
+
+### Cucumber Performance Benchmark
+
+Headless Chrome on Windows 11, with the same 20 scenarios per run:
+
+| Threads | Suite duration | Maven duration | Result |
+| ---: | ---: | ---: | --- |
+| 1 | 40.71s | 44.868s | 20/20 passed |
+| 2 | 27.82s | 32.615s | 20/20 passed |
+| 4 | 20.90s | 26.491s | 20/20 passed |
+| 6 | 20.98s | 25.847s | 20/20 passed |
+| 8 | 22.65s | 27.387s | 20/20 passed |
+
+The thread assignments for the four later runs follow the recorded command order. Across the five runs, 100 scenario executions passed. Four threads achieved a 48.66% suite-time reduction (1.95x speedup) against the one-thread baseline. Six threads had the lowest total Maven time. Four threads remain the local default; a subsequent four-thread run passed in 20.91 seconds. These are preliminary measurements, not a statistically established optimum.
+
+### Cucumber Reports and Failure Evidence
+
+Reports are generated at:
+
+```text
+target/cucumber-reports/cucumber.html
+target/cucumber-reports/cucumber.json
+target/surefire-reports/
+```
+
+Open the HTML report on Windows:
+
+```powershell
+Invoke-Item target/cucumber-reports/cucumber.html
+```
+
+A controlled failure changed the expected inventory count from six to 99. The report displayed the failed Gherkin step, expected and actual values, Java stack trace and an embedded screenshot of the inventory page. The correct assertion was restored and all 20 scenarios subsequently passed. Cucumber screenshot reporting is separate from the conventional TestNG ExtentReports diagnostics.
+
+### Cucumber Cross-Browser CI
+
+The separate `cucumber-tests.yml` workflow is configured for Chrome, Firefox, Edge and Brave on Ubuntu, using two scenario worker threads per browser job. It supports push and pull request events targeting main and manual dispatch. It validates step definitions using dry-run mode before running scenarios and uploads HTML/JSON and Surefire artifacts even on test failure, when available.
+
+| Suite | Per browser | Four-browser target |
+| --- | ---: | ---: |
+| Conventional TestNG | 46 | 184 |
+| Cucumber BDD | 20 | 80 |
+| Combined | 66 | 264 |
+
+The original TestNG four-browser matrix was verified before BDD integration. The new Cucumber CI matrix is configured but its results are pending verification. Local Chrome BDD execution is verified; other BDD browser results are not yet documented.
+
+Cucumber artifacts are named `<browser>-cucumber-reports` and `<browser>-cucumber-surefire-results`, with 14-day retention. Local `mvn clean` replaces previous generated reports.
 
 ## Future Enhancements
 

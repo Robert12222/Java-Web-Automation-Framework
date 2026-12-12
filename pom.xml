@@ -1,5 +1,4 @@
-﻿
-<project xmlns="http://maven.apache.org/POM/4.0.0"
+﻿<project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -13,6 +12,9 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Cucumber version -->
+        <cucumber.version>7.20.1</cucumber.version>
 
         <!-- Default execution configuration -->
         <parallel>methods</parallel>
@@ -33,6 +35,22 @@
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
             <version>7.10.2</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Cucumber Java -->
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-java</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Cucumber TestNG Integration -->
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-testng</artifactId>
+            <version>${cucumber.version}</version>
             <scope>test</scope>
         </dependency>
 
@@ -83,6 +101,11 @@
                     <parallel>${parallel}</parallel>
                     <threadCount>${threadCount}</threadCount>
 
+                    <!-- Keep BDD execution separate -->
+                    <excludes>
+                        <exclude>**/CucumberTestRunner.java</exclude>
+                    </excludes>
+
                 </configuration>
 
             </plugin>
@@ -109,6 +132,45 @@
                             <suiteXmlFiles>
                                 <suiteXmlFile>${project.basedir}/testng-cross-browser.xml</suiteXmlFile>
                             </suiteXmlFiles>
+
+                        </configuration>
+
+                    </plugin>
+
+                </plugins>
+            </build>
+
+        </profile>
+
+        <!-- Cucumber BDD Execution -->
+        <profile>
+
+            <id>cucumber</id>
+
+            <build>
+                <plugins>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+
+                        <configuration combine.self="override">
+
+                            <!-- Execute only Cucumber scenarios -->
+                            <includes>
+                                <include>**/CucumberTestRunner.java</include>
+                            </includes>
+
+                            <!-- Configurable scenario-level parallel execution -->
+                            <properties>
+                                <property>
+                                    <name>dataproviderthreadcount</name>
+                                    <value>${threadCount}</value>
+                                </property>
+                            </properties>
+
+                            <!-- Fail if no tests are discovered -->
+                            <failIfNoTests>true</failIfNoTests>
 
                         </configuration>
 
