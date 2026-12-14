@@ -28,11 +28,18 @@ jobs:
       fail-fast: false
 
       matrix:
-        browser:
-          - chrome
-          - firefox
-          - edge
-          - brave
+        include:
+          - browser: chrome
+            threads: 2
+
+          - browser: firefox
+            threads: 2
+
+          - browser: edge
+            threads: 1
+
+          - browser: brave
+            threads: 2
 
     steps:
 
@@ -92,6 +99,12 @@ jobs:
           brave-browser --version
           which brave-browser
 
+      - name: Display execution configuration
+        run: |
+          echo "Browser: ${{ matrix.browser }}"
+          echo "Scenario threads: ${{ matrix.threads }}"
+          echo "Headless: true"
+
       - name: Validate Cucumber step definitions
         run: |
           mvn -B test \
@@ -104,7 +117,7 @@ jobs:
             -Pcucumber \
             -Dbrowser=${{ matrix.browser }} \
             -Dheadless=true \
-            -DthreadCount=2
+            -DthreadCount=${{ matrix.threads }}
 
       - name: Upload Cucumber reports
         if: always()
