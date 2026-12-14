@@ -17,6 +17,9 @@ import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
 
+import java.time.Duration;
+import org.openqa.selenium.PageLoadStrategy;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -195,6 +198,8 @@ public class DriverFactory {
 
                 ChromeOptions chromeOptions = new ChromeOptions();
 
+                chromeOptions.setPageLoadStrategy(PageLoadStrategy.EAGER);
+
                 chromeOptions.setExperimentalOption(
                         "prefs",
                         getChromiumPreferences()
@@ -217,6 +222,8 @@ public class DriverFactory {
 
                 FirefoxOptions firefoxOptions = new FirefoxOptions();
 
+                firefoxOptions.setPageLoadStrategy(PageLoadStrategy.EAGER);
+
                 firefoxOptions.addPreference(
                         "signon.rememberSignons", false
                 );
@@ -238,6 +245,8 @@ public class DriverFactory {
             case "edge":
 
                 EdgeOptions edgeOptions = new EdgeOptions();
+
+                edgeOptions.setPageLoadStrategy(PageLoadStrategy.EAGER);
 
                 edgeOptions.setExperimentalOption(
                         "prefs",
@@ -262,6 +271,8 @@ public class DriverFactory {
                 String bravePath = resolveBravePath();
 
                 ChromeOptions braveOptions = new ChromeOptions();
+
+                braveOptions.setPageLoadStrategy(PageLoadStrategy.EAGER);
 
                 braveOptions.setBinary(bravePath);
 
@@ -293,6 +304,10 @@ public class DriverFactory {
         }
 
         try {
+
+            driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(45));
+            driver.manage().timeouts().scriptTimeout(Duration.ofSeconds(30));
+            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
 
             if (!headless) {
                 driver.manage().window().maximize();

@@ -25,6 +25,12 @@ public class LoginPage extends BasePage {
         logger.info("Opening SauceDemo login page");
 
         driver.get("https://www.saucedemo.com/");
+
+        waitForVisibility(usernameInput);
+        waitForVisibility(passwordInput);
+        waitForVisibility(loginButton);
+
+        logger.info("Login page loaded successfully");
     }
 
     public void enterUsername(String username) {

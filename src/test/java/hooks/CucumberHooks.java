@@ -10,7 +10,13 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.OutputType;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class CucumberHooks {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(CucumberHooks.class);
 
     private static final ThreadLocal<WebDriver> driver =
             new ThreadLocal<>();
@@ -21,6 +27,11 @@ public class CucumberHooks {
 
     @Before
     public void setUp() {
+
+        logger.info(
+                "Starting Cucumber browser session | Thread: {}",
+                Thread.currentThread().getName()
+        );
 
         driver.set(DriverFactory.createDriver());
     }
@@ -34,15 +45,31 @@ public class CucumberHooks {
 
             if (browser != null && scenario.isFailed()) {
 
-                byte[] screenshot =
-                        ((TakesScreenshot) browser)
-                                .getScreenshotAs(OutputType.BYTES);
+                try {
 
-                scenario.attach(
-                        screenshot,
-                        "image/png",
-                        "Failure screenshot"
-                );
+                    if (browser instanceof TakesScreenshot screenshotDriver) {
+
+                        byte[] screenshot =
+                                screenshotDriver.getScreenshotAs(
+                                        OutputType.BYTES
+                                );
+
+                        scenario.attach(
+                                screenshot,
+                                "image/png",
+                                "Failure screenshot"
+                        );
+
+                        logger.info("Failure screenshot attached");
+                    }
+
+                } catch (RuntimeException exception) {
+
+                    logger.warn(
+                            "Unable to capture failure screenshot",
+                            exception
+                    );
+                }
             }
 
         } finally {
@@ -50,11 +77,19 @@ public class CucumberHooks {
             try {
 
                 if (browser != null) {
+
+                    logger.info("Closing Cucumber browser session");
+
                     browser.quit();
+
+                    logger.info("Browser session closed successfully");
                 }
 
             } finally {
+
                 driver.remove();
+
+                logger.info("WebDriver removed from thread");
             }
         }
     }
